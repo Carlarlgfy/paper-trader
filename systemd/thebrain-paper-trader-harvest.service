@@ -1,0 +1,16 @@
+[Unit]
+Description=TheBrain Paper Trader data harvest (all-day market and chatter collection)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/paper-trader
+ExecStart=%h/paper-trader/venv/bin/python -m trader.harvest
+Restart=always
+RestartSec=10
+Environment=PYTHONUNBUFFERED=1
+Nice=5
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brain Paper Trader</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="title">Brain Paper Trader</div>
+    <div class="sub"><span class="paper">PAPER MONEY ONLY</span> <span id="rulesVersion" class="muted"></span></div>
+  </div>
+  <div class="fontctl" title="Text size"><button class="ghost" onclick="fontSize(-1)" aria-label="Smaller text">A−</button><button class="ghost" onclick="fontSize(1)" aria-label="Larger text">A+</button></div>
+  <div class="status" id="statusPill"><span class="dot"></span><span id="statusText">Loading…</span></div>
+  <button class="big" onclick="openTrade()">Trade</button>
+  <button class="big primary" onclick="openPicker()">Portfolios</button>
+  <button id="toggleBtn" class="big">…</button>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-tab="home" class="on">Home</button>
+  <button data-tab="toptrades">Top trades RN</button>
+  <button data-tab="holdtimes">Hold times</button>
+  <button data-tab="dailytrades">Daily trades</button>
+  <button data-tab="analysis">Daily analysis</button>
+  <button data-tab="crypto">Crypto report</button>
+  <button data-tab="buzz">Buzz</button>
+  <button data-tab="trades">Trades</button>
+  <button data-tab="reports">Reports</button>
+  <button data-tab="experiment">Portfolio &amp; plan</button>
+  <button data-tab="pro">Pro</button>
+</nav>
+<main>
+  <div id="shotBar"></div>
+  <section id="noExp" class="card hidden">
+    <h2>No portfolio is running</h2>
+    <p>Pick one of your saved portfolios (or build a new one) and press Start. The bot then analyzes it step by step,
+      makes a plan and trades toward your goal under Robinhood's rules, while you watch and learn.</p>
+    <button class="primary big" onclick="openPicker()">Choose a portfolio to run</button>
+  </section>
+
+  <!-- HOME -->
+  <section data-view="home" class="view">
+    <div id="yourCall" class="card callout hidden"></div>
+    <div class="kpis">
+      <div class="card kpi"><div class="label"><span class="t" data-tip="Equity = cash + the current value of everything you hold.">Paper equity</span></div>
+        <div class="value" id="kEquity">—</div><div class="small" id="kToday"></div></div>
+      <div class="card kpi"><div class="label"><span class="t" data-tip="Same starting money, two comparison bots. SPY buy-and-hold just buys the S&amp;P 500 ETF and waits. The simple rule uses moving averages with no AI. If the AI can't beat these, it isn't adding value.">Bot vs. benchmarks</span></div>
+        <div id="kBench" class="bench"></div></div>
+      <div class="card kpi"><div class="label">Goal</div>
+        <div class="value" id="kGoal">—</div><div class="bar"><div id="kGoalBar"></div></div><div class="small" id="kGoalText"></div></div>
+      <div class="card kpi"><div class="label"><span class="t" data-tip="Your personal limit. Robinhood no longer limits day trades (the Pattern Day Trader rule ended 4 June 2026), but a cap keeps the bot disciplined. Stop-loss exits don't count.">Trades today</span></div>
+        <div class="value" id="kTrades">—</div><div class="small" id="kNext"></div></div>
+    </div>
+    <div class="card" id="planHome"></div>
+    <div class="card">
+      <div class="row between"><h2>Equity over time</h2><div class="legend" id="legend"></div></div>
+      <canvas id="equityChart" height="240"></canvas>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Latest decisions <span class="muted small">(tap one to see why)</span></h2><div id="decisions"></div></div>
+      <div class="card"><div class="row between"><h2>What the bot holds</h2><div class="row"><button class="primary" onclick="openHoldings()">Edit holdings</button><button class="ghost" onclick="openPicker()">Switch portfolio</button></div></div><div id="positions"></div></div>
+    </div>
+  </section>
+
+  <!-- DAILY TRADES -->
+  <section data-view="dailytrades" class="view hidden">
+    <div class="card"><div class="row between"><h2>Today's top trades</h2><button class="ghost small" onclick="loadDailyTrades()">Refresh</button></div>
+      <p class="small muted" id="dtNote"></p><div id="dailyTrades"></div></div>
+  </section>
+
+  <!-- DAILY ANALYSIS -->
+  <section data-view="analysis" class="view hidden">
+    <div class="card"><div class="row between"><h2>Daily analysis</h2><button class="ghost small" onclick="loadAnalysis(); loadNotebook()">Refresh</button></div>
+      <p class="small muted">A short report on every asset the bot analyzed today: how it moved, what credible sources say, the good, the bad,
+        and the short- and long-term outlook. Written by the local model between trading cycles.</p>
+      <div id="analysisList"></div></div>
+    <div class="card"><h2>Today's notebook</h2>
+      <p class="small muted">The bot's memory for the day. After every analysis it files short notes by asset, asset class, market
+        backdrop and its own decisions, then rereads the relevant ones next time so it can spot what changed.</p>
+      <div id="notebook"></div></div>
+  </section>
+
+  <!-- TOP TRADES RIGHT NOW -->
+  <section data-view="holdtimes" class="view hidden">
+    <div class="card"><div class="row between wrap"><h2>Best trades by hold time</h2>
+        <button class="ghost small" onclick="loadHoldTimes()">Refresh</button></div>
+      <p class="small muted" id="htNote"></p><div id="htTopShort"></div></div>
+    <div class="card"><h2>Your holdings' plans</h2><div id="htMine"></div></div>
+    <div id="htBoard"></div>
+    <div class="card"><h2>Short ideas <span class="muted small">(suggestions only: the bot never places shorts)</span></h2><div id="htShorts"></div></div>
+  </section>
+
+  <section data-view="toptrades" class="view hidden">
+    <div class="card"><div class="row between wrap"><h2>Top trades right now</h2>
+        <div class="row"><span id="ttStatus" class="small muted"></span><button class="ghost small" onclick="loadTop()">Refresh</button></div></div>
+      <p class="small muted">The best trades for this portfolio at this moment, from every Robinhood coin and the stocks the bot analyzed:
+        the odds, how much to put in, when to get in and out, and whether you can do it right now. The bot trades on its own;
+        this list is for learning and for trading yourself with the Trade button. Education, not financial advice.</p>
+      <div id="ttAccount" class="small"></div></div>
+    <div id="ttList"></div>
+    <div class="card"><h2>Holdings the analysis says to sell</h2><div id="ttSells"></div></div>
+  </section>
+
+  <!-- CRYPTO REPORT -->
+  <section data-view="crypto" class="view hidden">
+    <div class="card"><div class="row between wrap"><h2>Daily wrap: the last 24 hours</h2>
+        <div class="row"><span id="dwStatus" class="small muted"></span>
+          <select id="dwDate" onchange="loadWrap(this.value)" style="width:auto;margin:0 8px"></select>
+          <button class="ghost small" onclick="refreshWrap()">Write now</button></div></div>
+      <div id="dwBody"></div></div>
+    <div class="card"><div class="row between wrap"><h2>Crypto report</h2>
+        <div class="row"><span id="crStatus" class="small muted"></span><button class="ghost small" onclick="refreshCrypto()">Rebuild now</button></div></div>
+      <p class="small muted">Every Robinhood coin, analyzed by code every 2 hours: technicals, measured odds, how closely it follows Bitcoin,
+        and the moves that would have made money in the last 24 hours. The local AI then writes the summary. Education, not financial advice.</p>
+      <div id="crHead"></div></div>
+    <div id="crKpis" class="kpis"></div>
+    <div id="crStory"></div>
+    <div class="card"><h2>Moves that would have made money (last 24 hours)</h2>
+      <p class="small muted">Perfect hindsight: buying the exact low and selling the exact high (or the reverse for a short), after Robinhood's
+        spread both ways. Nobody catches these exactly, so treat them as the size of the opportunity, not a benchmark. Robinhood can't short coins;
+        only Bitcoin and Ether can be shorted, through micro futures.</p>
+      <div class="grid2" style="margin:0"><div><h3>Best buys</h3><div id="crLongs" class="tablewrap"></div></div>
+        <div><h3>Best shorts</h3><div id="crShorts" class="tablewrap"></div></div></div></div>
+    <div class="grid2"><div class="card"><h2>Top performers</h2><div id="crMovers"></div></div>
+      <div class="card"><h2>Buy setups right now</h2><div id="crSetups"></div></div></div>
+    <div class="card"><div class="row between wrap"><h2>All coins</h2>
+        <div class="row"><select id="crFilter" onchange="drawCoins()" style="width:auto;margin:0">
+            <option value="">All</option><option>BUY</option><option>SHORT</option><option>SELL</option><option>WATCH</option></select>
+          <select id="crSort" onchange="drawCoins()" style="width:auto;margin:0 0 0 8px">
+            <option value="ev">Best odds first</option><option value="24h">Biggest 24h move</option><option value="7d">Biggest 7d move</option><option value="name">Name</option></select></div></div>
+      <div id="crCoins" class="tablewrap"></div></div>
+  </section>
+
+  <!-- BUZZ -->
+  <section data-view="buzz" class="view hidden">
+    <div class="card"><div class="row between wrap"><h2>Buzz: what people are talking about</h2>
+        <div class="row"><span id="bzStatus" class="small muted"></span><button class="ghost small" onclick="refreshBuzz()">Measure now</button></div></div>
+      <p class="small muted">Every Robinhood coin, measured every 2 hours without reading X (Twitter): posts on Reddit's crypto boards and Bluesky,
+        headlines from CoinDesk, Cointelegraph, Decrypt, The Block and Watcher.Guru (which relays breaking X news), CoinGecko's trending searches,
+        trading volume versus its usual level, and futures bets (open interest). Each part is ranked against the other coins (0 to 100) and Buzz is
+        their average. The local AI then reads the chatter for the coins that matter and weighs it against each coin's technicals: popular or already-pumped
+        is never a reason to buy by itself. The bot's strategist and critic see those reads. Everything is logged so we can test whether buzz really comes before price moves.</p>
+      <div id="bzHead" class="small"></div></div>
+    <div class="card"><h2>Daily deep read</h2>
+      <p class="small muted">All day a separate collector takes in every trade and order-book change on Coinbase (OKX for the few coins Coinbase
+        doesn't list), the whole Bluesky firehose, Reddit posts and comments, news and futures data. After each UTC day it boils the day down per coin
+        (who was buying, whale trades, liquidity, futures, all the chatter), deletes the raw files, and the strongest local model then reads every
+        coin's whole day and thinks it through, a few minutes per coin between trading cycles.</p>
+      <div id="dpLive" class="small"></div><div id="dpTable" class="tablewrap"></div></div>
+    <div class="card"><h2>Right now (every 2 hours)</h2><div id="bzTable" class="tablewrap"></div></div>
+  </section>
+
+  <!-- TRADES -->
+  <section data-view="trades" class="view hidden">
+    <div class="card">
+      <div class="row between"><h2>Price chart with the bot's trades</h2><select id="chartSymbol"></select></div>
+      <canvas id="priceChart" height="260"></canvas>
+      <div class="small muted" id="chartNote"></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><div class="row between"><h2>Your open orders</h2><button class="ghost small" onclick="openTrade()">New order</button></div><div id="openOrders"></div></div>
+      <div class="card"><div class="row between"><h2>Recurring buys</h2><button class="ghost small" onclick="openTrade({tab:'recurring'})">Add</button></div><div id="recurringList"></div></div>
+    </div>
+    <div class="card"><div class="row between"><h2>Trade log</h2>
+      <label class="check" style="margin:0"><input type="checkbox" id="showBlocked" onchange="renderTrades()"> Also show blocked and queued orders</label></div>
+      <div id="pnlSummary"></div><div id="orders"></div></div>
+  </section>
+
+  <!-- REPORTS -->
+  <section data-view="reports" class="view hidden">
+    <div class="card"><div class="row between"><h2>Daily report cards</h2>
+      <button class="ghost" onclick="reportNow()">Build today's report now</button></div>
+      <p class="small muted">Generated automatically at 4:30 pm ET after the post-market data collection.</p>
+      <div id="reportList"></div></div>
+    <div id="reportView"></div>
+  </section>
+
+  <!-- EXPERIMENT -->
+  <section data-view="experiment" class="view hidden">
+    <div class="card" id="expCard"></div>
+    <div class="card" id="planCard"></div>
+    <div class="card"><h2>Past portfolios (read-only history)</h2><div id="archived"></div></div>
+  </section>
+
+  <!-- PRO -->
+  <section data-view="pro" class="view hidden">
+    <div class="grid2">
+      <div class="card"><h2>Controls</h2>
+        <div class="row wrap"><button onclick="runNow()">Run analysis now</button><button class="ghost" onclick="collectNow()">Collect evidence now</button></div>
+        <p class="small muted">A manual run can place a paper order even while automation is paused (outside market hours it is queued for the open).</p>
+        <div id="collection" class="small"></div>
+      </div>
+      <div class="card"><h2>Settings</h2>
+        <label>Favorites: always analyzed on top of the market scan (comma separated; crypto as BTC-USD)</label><input id="sWatch">
+        <label>Daily trade limit: bot trades per day, buys and sells together (stop-losses always allowed; a portfolio's own limit, if set, wins)</label><input id="sLimit" type="number" min="1" max="20">
+        <label>Start a new analysis every N minutes (15-240; one analysis takes about 7-8 minutes on the Brain)</label><input id="sCycle" type="number" min="15" max="240">
+        <label>Phone alerts: ntfy topic URL (optional, e.g. https://ntfy.sh/your-secret-topic)</label><input id="sNtfy" placeholder="leave blank to disable">
+        <label>SEC contact email for EDGAR requests (optional)</label><input id="sSec" placeholder="name@example.com">
+        <label class="check"><input id="sLesson" type="checkbox"> Write a daily lesson with the local coach model</label>
+        <h3>Portfolios from screenshots</h3>
+        <label class="check"><input id="sShotAuto" type="checkbox"> Build a portfolio automatically from new Robinhood screenshots in the "Shared Images" folder</label>
+        <label class="check"><input id="sShotStart" type="checkbox"> Start it right away when no other portfolio is running</label>
+        <div class="grid2" style="margin:0"><div><label>Goal: gain (%)</label><input id="sShotPct" type="number" min="1" max="500" step="0.5"></div>
+          <div><label>in this many days</label><input id="sShotDays" type="number" min="1" max="365"></div></div>
+        <button class="primary" onclick="saveSettings()">Save settings</button>
+      </div>
+    </div>
+    <div class="card"><h2>Analysis tools</h2><div id="toolsList"></div></div>
+    <div class="card"><h2>Models</h2><div id="models" class="small"></div></div>
+    <div class="card"><div class="row between"><h2>How long things take</h2><button class="ghost small" onclick="loadTimings()">Refresh</button></div>
+      <p class="small muted">Every trading cycle and report is timed on the Brain. Estimates blend the median of past runs with the most recent ones.</p>
+      <div id="timings" class="tablewrap"></div></div>
+    <div class="card"><h2>Audit events</h2><div id="events" class="log"></div></div>
+  </section>
+</main>
+
+<div id="modal" class="modal hidden"><div class="sheet"><button class="close" onclick="closeModal()">×</button><div id="modalBody"></div></div></div>
+<div id="tip" class="tip hidden"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

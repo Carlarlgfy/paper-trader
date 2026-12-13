@@ -1,0 +1,3 @@
+assets/icon.png: "Growth graph clipart, illustration" from rawpixel (via Openverse), CC0 1.0 public domain.
+https://www.rawpixel.com  (Openverse id d1ddaa32-e1a4-413a-86cf-aa9a88aadc05)
+White background removed and resized to 256x256.

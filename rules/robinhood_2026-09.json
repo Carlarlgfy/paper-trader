@@ -1,0 +1,504 @@
+{
+  "version": "robinhood-2026-09",
+  "verified_on": "2026-09-23",
+  "notes": [
+    "FINRA Notice 26-10: Pattern Day Trader designation and $25k minimum eliminated 2026-06-04; Robinhood implemented day one. No regulatory day-trade counter.",
+    "Robinhood Agentic account: long equities (options rolling out, crypto via separate account). No short selling, no margin borrowing.",
+    "Cash account: proceeds from sales are unavailable until they settle (T+1). Limited margin: unsettled proceeds usable immediately, no borrowing.",
+    "Fractional/dollar orders: $1 minimum; NMS stocks > $1/share and > $25M market cap; real-time only in regular hours, otherwise queued for the open.",
+    "Re-verify these facts before any real-money step and at least quarterly.",
+    "Crypto: Robinhood Crypto trades 24/7, fractional, $1 minimum; sale proceeds are available immediately. Cost is built into the spread (simulated here as 30 bps; an assumption, not a published figure).",
+    "Bonds: represented as bond ETFs (e.g. BND, AGG, TLT, SHY), which is how bonds are held in a Robinhood brokerage account.",
+    "Leveraged/inverse ETFs (e.g. TQQQ 3x, SQQQ -3x) are ordinary ETFs on Robinhood (a risk disclosure must be accepted). They reset daily, so returns drift from the multiple when held for days. The rules engine counts their exposure (value x leverage) against the plan's position limit.",
+    "Regular Robinhood accounts (not Agentic) also offer options, index options, futures, short selling (margin account; live since Nov 2025) and prediction markets. Not simulated yet.",
+    "Crypto universe = Robinhood US coin list (89 coins, 2026-09-24). Prices/scan from CoinGecko's public API; 15-minute bars from Coinbase's public API when the pair exists there, else Yahoo.",
+    "Margin and short selling simulate a regular Robinhood margin account (Robinhood Gold); the Agentic account can't borrow or short."
+  ],
+  "sources": [
+    "https://www.finra.org/rules-guidance/notices/26-10",
+    "https://robinhood.com/us/en/support/articles/day-trading/",
+    "https://robinhood.com/us/en/support/articles/T1-settlements/",
+    "https://robinhood.com/us/en/support/articles/trading-with-your-agent/",
+    "https://robinhood.com/us/en/support/articles/fractional-shares/"
+  ],
+  "pattern_day_trader_rule": false,
+  "short_selling": false,
+  "margin_borrowing": false,
+  "settlement_trading_days": 1,
+  "account_modes": {
+    "cash": {
+      "label": "Cash account: stock sale money usable the next business day",
+      "trade_unsettled_funds": false
+    },
+    "limited_margin": {
+      "label": "Instant account (Robinhood's default): sale money usable right away, no borrowing",
+      "trade_unsettled_funds": true
+    },
+    "margin": {
+      "label": "Margin (Robinhood Gold): borrow up to 2x, short selling",
+      "trade_unsettled_funds": true,
+      "borrowing": true
+    }
+  },
+  "fractional": {
+    "min_order_dollars": 1.0,
+    "min_share_price": 1.0,
+    "min_market_cap": 25000000,
+    "qty_decimals": 6,
+    "eligible_instrument_types": [
+      "EQUITY",
+      "ETF",
+      "CRYPTOCURRENCY"
+    ],
+    "eligible_exchanges": [
+      "NMS",
+      "NGM",
+      "NCM",
+      "NYQ",
+      "PCX",
+      "ASE",
+      "BTS",
+      "NasdaqGS",
+      "NasdaqGM",
+      "NasdaqCM",
+      "NYSE",
+      "NYSEArca",
+      "NYSE American",
+      "Cboe BZX",
+      "BATS",
+      "CCC"
+    ]
+  },
+  "regular_session_only": true,
+  "queue_orders_outside_hours": true,
+  "max_quote_age_minutes": 20,
+  "max_quote_age_minutes_futures": 45,
+  "bot_discipline": {"min_hold_hours": 240,
+    "hold_days_choices": [5, 10, 20, 30], "min_hold_days": 10, "suggest_shorts_only": true,
+    "five_day_only_if": {"min_p_target": 0.35, "min_ev_pct": 5.0}, "rebuy_cooloff_hours": 72, "trims_per_symbol_per_day": 1, "min_trade_dollars": 25, "block_thin_odds": true, "red_flag_min_credibility": 0.5, "stop_from_odds": true, "max_stop_pct": 0.25},
+  "quiet_coins": {"ret20_min": -0.15, "ret20_max": 0.15, "ret60_max": 0.30, "squeeze_max": 0.30, "vol_ratio_min": 1.2,
+    "rsi_min": 40, "rsi_max": 60, "min_dollar_volume": 2000000, "chase_ret20": 0.50, "chase_rsi": 75},
+  "fill_model_bps": {
+    "ETF": 2.0,
+    "EQUITY": 5.0,
+    "default": 8.0,
+    "CRYPTOCURRENCY": 30.0
+  },
+  "extra_closures": [],
+  "extra_early_closes": [],
+  "crypto": {
+    "trades_24_7": true,
+    "settlement_trading_days": 0,
+    "yahoo_suffix": "-USD",
+    "popular": [
+      "BTC",
+      "ETH",
+      "SOL",
+      "XRP",
+      "DOGE",
+      "ADA",
+      "AVAX",
+      "LTC",
+      "LINK"
+    ],
+    "robinhood_us_coins": [
+      "BTC",
+      "ETH",
+      "DOGE",
+      "LTC",
+      "SHIB",
+      "ZRX",
+      "AAVE",
+      "AERO",
+      "ALGO",
+      "ARB",
+      "FET",
+      "ASTER",
+      "AVAX",
+      "AVNT",
+      "AXS",
+      "BAT",
+      "BILL",
+      "BIO",
+      "BCH",
+      "BNB",
+      "BONK",
+      "CC",
+      "ADA",
+      "CASHCAT",
+      "MEW",
+      "LINK",
+      "COMP",
+      "ATOM",
+      "CRV",
+      "WIF",
+      "EIGEN",
+      "ENA",
+      "ETC",
+      "FLR",
+      "FLOKI",
+      "USDG",
+      "GRAM",
+      "HBAR",
+      "HYPE",
+      "IMX",
+      "INJ",
+      "JTO",
+      "ZRO",
+      "LIT",
+      "MNT",
+      "SYRUP",
+      "MEGA",
+      "MOODENG",
+      "MORPHO",
+      "NEAR",
+      "TRUMP",
+      "ONDO",
+      "XCN",
+      "OP",
+      "ORCA",
+      "PAXG",
+      "PNUT",
+      "PEPE",
+      "XPL",
+      "DOT",
+      "POPCAT",
+      "PENGU",
+      "PYTH",
+      "QNT",
+      "RAY",
+      "RE",
+      "RENDER",
+      "SKR",
+      "SEI",
+      "SENT",
+      "SKY",
+      "SOL",
+      "STRK",
+      "SUI",
+      "XLM",
+      "SNX",
+      "XTZ",
+      "GRT",
+      "UNI",
+      "USDC",
+      "CHIP",
+      "VVV",
+      "VIRTUAL",
+      "WLFI",
+      "WLD",
+      "W",
+      "XRP",
+      "ZEC",
+      "ZORA"
+    ],
+    "not_in_new_york": [
+      "ASTER",
+      "AVNT",
+      "BILL",
+      "BNB",
+      "EIGEN",
+      "FLOKI",
+      "GRAM",
+      "HYPE",
+      "ONDO",
+      "SEI",
+      "SUI",
+      "ZORA"
+    ],
+    "stablecoins_excluded_from_scan": [
+      "USDC",
+      "USDG",
+      "PAXG"
+    ],
+    "list_source": "https://robinhood.com/us/en/support/articles/coin-availability/ (checked 2026-09-24)"
+  },
+  "bond_etfs": [
+    "BND",
+    "AGG",
+    "TLT",
+    "IEF",
+    "SHY",
+    "BIL",
+    "SGOV",
+    "VGIT",
+    "VGSH",
+    "VGLT",
+    "BNDX",
+    "LQD",
+    "HYG",
+    "JNK",
+    "TIP",
+    "SCHZ",
+    "GOVT",
+    "MUB",
+    "VCIT",
+    "VCSH",
+    "EDV",
+    "ZROZ",
+    "USHY",
+    "SPAB",
+    "SPTL",
+    "SPTS",
+    "IGSB",
+    "IUSB",
+    "SCHO",
+    "SCHR",
+    "TLH",
+    "BSV",
+    "BIV",
+    "BLV",
+    "FLOT",
+    "USFR",
+    "TFLO"
+  ],
+  "leveraged_etfs": {
+    "TQQQ": 3,
+    "SQQQ": -3,
+    "UPRO": 3,
+    "SPXU": -3,
+    "SPXL": 3,
+    "SPXS": -3,
+    "SSO": 2,
+    "SDS": -2,
+    "QLD": 2,
+    "QID": -2,
+    "SOXL": 3,
+    "SOXS": -3,
+    "TNA": 3,
+    "TZA": -3,
+    "LABU": 3,
+    "LABD": -3,
+    "TMF": 3,
+    "TMV": -3,
+    "FNGU": 3,
+    "UDOW": 3,
+    "SDOW": -3,
+    "SH": -1,
+    "PSQ": -1,
+    "NVDL": 2,
+    "TSLL": 2,
+    "BITX": 2
+  },
+  "scanner": {
+    "stock_min_price": 1.0,
+    "stock_min_market_cap": 25000000,
+    "stock_min_dollar_volume": 20000000,
+    "crypto_min_volume": 5000000,
+    "crypto_min_market_cap": 50000000,
+    "slots": {
+      "crypto": {
+        "crypto": 6,
+        "stock_up": 2,
+        "stock_down": 1
+      },
+      "balanced": {
+        "crypto": 3,
+        "stock_up": 4,
+        "stock_down": 2
+      },
+      "stocks": {
+        "crypto": 0,
+        "stock_up": 6,
+        "stock_down": 3
+      }
+    }
+  },
+  "margin": {
+    "min_equity_to_borrow": 2000.0,
+    "initial_long": 0.5,
+    "initial_short": 0.5,
+    "maintenance_long": 0.25,
+    "maintenance_short": 0.3,
+    "annual_interest": 0.05,
+    "interest_free_amount": 1000.0,
+    "day_count": 360,
+    "short_borrow_fee_annual": 0.005,
+    "short_min_price": 5.0,
+    "non_marginable": [
+      "CRYPTOCURRENCY",
+      "OPTION"
+    ],
+    "note": "Regular Robinhood margin account (Gold): 5% for balances up to $50k with the first $1,000 included (2026). Maintenance and borrow fee are typical values; Robinhood may set higher house requirements per stock. The Agentic account itself can't borrow or short."
+  },
+  "options": {
+    "regulatory_fee_per_contract": 0.04,
+    "index_fee_per_contract": 0.6,
+    "index_underlyings": {
+      "SPX": {
+        "data": "^GSPC",
+        "scale": 1.0,
+        "strike_step": 5
+      },
+      "XSP": {
+        "data": "^GSPC",
+        "scale": 0.1,
+        "strike_step": 1
+      },
+      "NDX": {
+        "data": "^NDX",
+        "scale": 1.0,
+        "strike_step": 10
+      },
+      "RUT": {
+        "data": "^RUT",
+        "scale": 1.0,
+        "strike_step": 5
+      }
+    },
+    "note": "Equity/ETF options: $0 commission + ~$0.04/contract regulatory fees. Index options (SPX/XSP/NDX/RUT) are cash-settled, European-style, with an exchange fee passed through (~$0.50-0.66/contract; simulated as $0.60). VIX options aren't simulated (they're priced off VIX futures)."
+  },
+  "futures": {
+    "commission_per_side": 0.5,
+    "maintenance_ratio": 0.9,
+    "stop_margin_loss_pct": 0.5,
+    "note": "A subset of Robinhood's 40+ CME futures (index, energy, metals, crypto). Robinhood doesn't offer options on futures, agricultural or interest-rate futures, so neither does this simulator. Commission $0.50/contract/side (Gold $0.35) plus exchange fees; margins approximate; continuous front-month prices (rolls not modeled).",
+    "contracts": {
+      "MES": {
+        "name": "Micro E-mini S&P 500",
+        "data": "MES=F",
+        "multiplier": 5,
+        "initial_margin": 2400,
+        "exchange_fee": 0.35,
+        "tick": 0.25
+      },
+      "ES": {
+        "name": "E-mini S&P 500",
+        "data": "ES=F",
+        "multiplier": 50,
+        "initial_margin": 24000,
+        "exchange_fee": 1.38,
+        "tick": 0.25
+      },
+      "MNQ": {
+        "name": "Micro E-mini Nasdaq-100",
+        "data": "MNQ=F",
+        "multiplier": 2,
+        "initial_margin": 3861,
+        "exchange_fee": 0.35,
+        "tick": 0.25
+      },
+      "NQ": {
+        "name": "E-mini Nasdaq-100",
+        "data": "NQ=F",
+        "multiplier": 20,
+        "initial_margin": 38610,
+        "exchange_fee": 1.38,
+        "tick": 0.25
+      },
+      "MYM": {
+        "name": "Micro E-mini Dow",
+        "data": "MYM=F",
+        "multiplier": 0.5,
+        "initial_margin": 1800,
+        "exchange_fee": 0.35,
+        "tick": 1.0
+      },
+      "M2K": {
+        "name": "Micro E-mini Russell 2000",
+        "data": "M2K=F",
+        "multiplier": 5,
+        "initial_margin": 1100,
+        "exchange_fee": 0.35,
+        "tick": 0.1
+      },
+      "MCL": {
+        "name": "Micro WTI Crude Oil",
+        "data": "MCL=F",
+        "multiplier": 100,
+        "initial_margin": 1000,
+        "exchange_fee": 0.5,
+        "tick": 0.01
+      },
+      "MGC": {
+        "name": "Micro Gold",
+        "data": "MGC=F",
+        "multiplier": 10,
+        "initial_margin": 1800,
+        "exchange_fee": 0.5,
+        "tick": 0.1
+      },
+      "MBT": {
+        "name": "Micro Bitcoin (0.1 BTC)",
+        "data": "MBT=F",
+        "multiplier": 0.1,
+        "initial_margin": 3000,
+        "exchange_fee": 2.5,
+        "tick": 5.0
+      },
+      "MET": {
+        "name": "Micro Ether (0.1 ETH)",
+        "data": "MET=F",
+        "multiplier": 0.1,
+        "initial_margin": 110,
+        "exchange_fee": 0.2,
+        "tick": 0.5
+      }
+    },
+    "bot_candidates": {
+      "crypto": [
+        "MBT",
+        "MET",
+        "MES",
+        "MNQ"
+      ],
+      "balanced": [
+        "MES",
+        "MNQ",
+        "MBT",
+        "MET"
+      ],
+      "stocks": [
+        "MES",
+        "MNQ",
+        "M2K",
+        "MYM"
+      ]
+    }
+  },
+  "predictions": {
+    "fee_per_contract_per_side": 0.02,
+    "source": "Kalshi public API (Robinhood event contracts are Kalshi markets)",
+    "bot_trades_predictions": false,
+    "note": "Kalshi event contracts limited to the categories Robinhood's prediction markets hub offers (sports, economics, politics, culture/entertainment, crypto, weather, commodities); multi-leg combos excluded. Robinhood's exact listing varies. $1 if right, $0 if wrong; fees $0.01 Robinhood + $0.01 Kalshi per contract per side. Manual-only: the bot doesn't bet on events.",
+    "robinhood_categories": [
+      "Sports",
+      "Economics",
+      "Politics",
+      "Elections",
+      "Entertainment",
+      "Crypto",
+      "Climate and Weather",
+      "Financials",
+      "Commodities"
+    ],
+    "exclude_ticker_prefixes": [
+      "KXMVE"
+    ]
+  },
+  "cash": {
+    "yield_apy": 0.035,
+    "note": "Uninvested cash earns interest at Robinhood (rate varies; Gold pays more). Simulated as a 3.5% APY hurdle every trade must beat after costs; interest itself isn't credited in the simulator."
+  },
+  "sizing": {
+    "kelly_fraction": 0.5,
+    "min_position_pct": 0.02,
+    "note": "Half-Kelly sizing from measured odds (p = chance of target, b = reward/risk), capped by the plan's max position."
+  },
+  "hyperliquid": {
+    "note": "Simulated Hyperliquid perpetual futures: real Hyperliquid prices, order book, fees and hourly funding, paper money only. No wallet, key or order ever reaches Hyperliquid.",
+    "taker_fee": 0.00045,
+    "min_order_usd": 10.0,
+    "bot_leverage": 1,
+    "max_leverage": 5,
+    "maintenance_share_of_max_leverage": 0.5,
+    "stop_margin_loss_pct": 0.5,
+    "max_quote_age_minutes": 5,
+    "funding_every_hours": 1,
+    "sources": [
+      "https://hyperliquid.gitbook.io/hyperliquid-docs/trading/fees",
+      "https://hyperliquid.gitbook.io/hyperliquid-docs/trading/funding",
+      "https://hyperliquid.gitbook.io/hyperliquid-docs/trading/liquidations"
+    ]
+  }
+}

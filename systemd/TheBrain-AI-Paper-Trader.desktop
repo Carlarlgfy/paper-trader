@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=TheBrain AI Paper Trader
+Comment=Open the paper-trading dashboard (the bot itself always runs in the background)
+Exec=/usr/bin/python3 /home/thebrain/paper-trader/scripts/dashboard_app.py
+Icon=/home/thebrain/paper-trader/assets/icon.png
+Terminal=false
+Categories=Office;Finance;
+StartupNotify=true
+StartupWMClass=thebrain-paper-trader

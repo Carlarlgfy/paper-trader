@@ -1,0 +1,16 @@
+[Unit]
+Description=TheBrain AI Paper Trader
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/paper-trader
+ExecStart=%h/paper-trader/venv/bin/uvicorn app:app --host 127.0.0.1 --port 8765
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target
+

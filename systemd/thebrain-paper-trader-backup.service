@@ -1,0 +1,7 @@
+[Unit]
+Description=TheBrain Paper Trader nightly database backup
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/paper-trader
+ExecStart=%h/paper-trader/venv/bin/python scripts/backup.py nightly
